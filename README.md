@@ -1,68 +1,138 @@
-# Forkwise AI - Decision Simulation Platform
+# Forkwise AI
 
-Forkwise AI is a life and career decision simulator built for students and early-career builders. Instead of giving generic advice or pros/cons lists, Forkwise AI uses structured trade-off scoring, assumption-based simulation, and human-in-the-loop verification to help users make informed choices before committing to a path.
+Forkwise AI turns a difficult academic, career, or personal choice into an explainable comparison and a low-risk seven-day experiment.
 
-## Hackathon Information
-**Hackathon:** USAII Global AI Hackathon 2026
-**Track:** Undergraduate Productivity Track — Direction A: Life Decision Simulator
+Gemini can structure a free-form description into editable options, priorities, constraints, and unknowns. The user reviews that structure and supplies the ratings that require personal judgment. A separate deterministic engine then calculates the ranking, so Gemini never chooses the winner.
 
-## Project Overview
-"Big decisions should not feel like guessing."
-Forkwise AI allows users to input their messy thoughts, constraints, and fears regarding a life or career decision. The system extracts structured options, identifies hidden risks (like deadline collisions or burnout), and simulates 30/60/90-day outcomes. Finally, it recommends a low-risk, reversible 7-day experiment to gather evidence before fully committing.
+This package is configured for native Next.js deployment on Vercel.
 
-## How to Run Frontend
-This project is built using React, Vite, and Tailwind CSS.
+## Product principles
+
+- Plain-language guidance for non-technical users.
+- Gemini assists with input structure, not the final verdict.
+- Every AI-proposed choice can be reviewed and corrected.
+- The same visible scoring rules are applied to every option.
+- Uncertainty, assumptions, and possible change conditions are shown.
+- Manual mode remains available if Gemini is not configured or unavailable.
+
+## Technology
+
+- Next.js 16 App Router, React 19, and TypeScript
+- Google Gen AI SDK with schema-constrained Gemini output
+- Zod validation at API and model boundaries
+- Vitest unit tests
+- Responsive CSS with accessible focus and reduced-motion states
+- Browser-only draft persistence
+
+## Architecture
+
+```text
+app/
+  api/intake/route.ts    Gemini-assisted intake with manual fallback
+  api/analyze/route.ts   Validated deterministic analysis endpoint
+  api/health/route.ts    Operational health endpoint
+  globals.css            Product design system
+  layout.tsx             Metadata and application shell
+  page.tsx               Route entry point
+components/
+  decision-app.tsx       Guided workflow and results experience
+lib/
+  decision-intake.ts     Intake schemas and safe Gemini-to-engine mapping
+  decision.ts            Scoring, explanations, and plan generation
+  gemini.ts              Server-side Gemini client and structured-output prompt
+tests/
+  decision-engine.test.ts
+  decision-intake.test.ts
+```
+
+## Run locally
+
+Requirements: Node.js 22 and npm.
+
 ```bash
-# Install dependencies
-npm install
-
-# Run the development server
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-## Environment Variables
-Create a `.env` file in the root directory. Use `.env.example` as a template.
-```env
-# Choose between: mock | gemini | openai
-AI_PROVIDER=mock
+Open `http://localhost:3000`.
 
-# Required if AI_PROVIDER is not mock
-GEMINI_API_KEY=your_gemini_api_key_here
-OPENAI_API_KEY=your_openai_api_key_here
+To activate Gemini-assisted intake, set a server-only API key in `.env.local`:
+
+```env
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-3.1-flash-lite
+GEMINI_TIMEOUT_MS=12000
 ```
 
-## How to Run Backend (Optional/Future)
-Currently, the application runs primarily as a frontend prototype using a deterministic mock AI service for demo reliability. 
-In the future, a FastAPI backend can be integrated:
-1. `POST /api/simulate-decision`
-2. The frontend sends the user's messy decision text.
-3. The backend proxy securely calls the Gemini or OpenAI API to extract the structured JSON.
+Never give the key a `NEXT_PUBLIC_` prefix and never commit `.env.local`.
 
-## AI Architecture
-The system follows a strict structured pipeline:
-1. **User Decision Input**: Natural language dumping of the dilemma.
-2. **Option & Constraint Extraction**: LLM parses the input into predefined structural schema.
-3. **Human Assumption Verification**: The AI highlights what it doesn't know and asks the user to confirm/edit.
-4. **Structured Trade-off Scoring**: Options are scored on ROI, learning value, stress, etc.
-5. **30/60/90-Day Simulation**: Probabilistic forecasting of consequences.
-6. **Risk & Reversibility Analysis**: Surfacing hidden failure modes.
-7. **Low-Risk First Experiment**: Recommends a 7-day test instead of a final decision.
+Without a key, the application automatically opens the manual builder and the deterministic comparison remains fully usable.
 
-## Human-in-the-Loop Design
-The AI is not allowed to make decisions in isolation. Uncertain variables (e.g., "Actual weekly hours required for the part-time job") are flagged in the UI for the user to explicitly verify or correct before trusting the simulation results.
+## Quality checks
 
-## Responsible AI Guardrails
-- **No Final Decisions**: The AI explicitly states it is a "decision-support simulator" and does not make final life, career, medical, legal, or financial decisions.
-- **Uncertainty Highlighting**: Predictions use probabilistic language (e.g., "may improve", "possible"). Outcomes are never assured.
-- **Failure Mode Disclosure**: Users are warned that the AI might misread deadlines or overestimate available energy.
+```bash
+npm run lint
+npm run test:unit
+npm test
+```
 
-## Tools & Data Disclosure
-- **AI-Assisted Development**: Built with assistance from AI coding agents (Gemini 3.1 Pro) using standard Vite/React scaffolding.
-- **UI Reference**: Visual design and layouts were inspired by and adapted from the provided Google Stitch UI exports.
-- **Synthetic Data**: The demo scenario data is synthetically generated to model a realistic student dilemma.
-- **Mock AI Fallback**: The core MVP relies on deterministic mock JSON to ensure 100% reliability during demo presentations without relying on live API calls.
+`npm test` runs the unit suite and creates a native Next.js production build.
 
-## Known Limitations
-- The current MVP uses a pre-filled deterministic scenario (`demoDecision.ts`) for immediate demoability.
-- True dynamic AI generation requires connecting the `simulateDecision` service to a live backend (FastAPI).
-- LocalStorage is used for simple state persistence across routes instead of a full database.
+## Push to GitHub
+
+Create an empty GitHub repository, then run from this project directory:
+
+```bash
+git init -b main
+git add -A
+git commit -m "feat: launch production Forkwise AI"
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git push -u origin main
+```
+
+For later work, create a branch and merge it through a pull request:
+
+```bash
+git checkout -b feat/describe-the-change
+git add -A
+git commit -m "feat: describe the change"
+git push -u origin feat/describe-the-change
+```
+
+## Deploy to Vercel
+
+1. In Vercel, choose **Add New → Project** and import the GitHub repository.
+2. Keep the detected framework as **Next.js** and the root directory as `.`.
+3. Keep the default install and build commands.
+4. Add these environment variables for Production and Preview:
+   - `GEMINI_API_KEY`
+   - `GEMINI_MODEL=gemini-3.1-flash-lite`
+   - `GEMINI_TIMEOUT_MS=12000`
+5. Select **Deploy**.
+
+Every pull-request branch receives a preview deployment. Merging into the production branch triggers a production deployment. Environment-variable changes require a new deployment.
+
+## API boundaries
+
+### `POST /api/intake`
+
+Accepts a 20–1,200 character decision description. Gemini extracts only structure explicitly supported by the user's words. It is instructed not to recommend, score, predict, or invent ratings. Output is constrained by a JSON schema and parsed again with Zod.
+
+If Gemini is missing, unavailable, times out, or returns invalid output, the endpoint returns an editable manual draft with a user-facing notice.
+
+### `POST /api/analyze`
+
+Accepts two to four user-confirmed options, one to three priorities, weekly capacity, risk comfort, and five ratings per option. It returns ranked options, factor breakdowns, confidence, unknowns, change conditions, and a seven-day experiment.
+
+The score is a structured comparison of the user's estimates—not a probability of success.
+
+## Privacy and responsible use
+
+- Drafts are stored in the current browser.
+- When AI assistance is used, the description is sent through the server to Gemini for one-time structuring with `store: false`.
+- Forkwise does not persist intake or analysis requests.
+- The Gemini API key stays on the server.
+- Forkwise should not be the sole basis for medical, legal, financial, or safety-critical decisions.
+
+Before opening the service to high traffic, add rate limiting, request tracing with sensitive-field redaction, and usage/cost alerts.
